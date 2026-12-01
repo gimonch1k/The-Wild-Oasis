@@ -11,15 +11,49 @@ export async function getCabins() {
   return data;
 }
 
-export async function createCabin(newCabin) {
-  const { error } = await supabase.from("cabins").insert([newCabin]);
+export async function createEditCabin(newCabin, id) {
+  console.log("newCabin:", newCabin);
+  console.log("id:", id);
+  console.log("typeof id:", typeof id);
+
+  const hasImagePath =
+    typeof newCabin.image === "string" && newCabin.image.startsWith(import.meta.env.VITE_SUPABASE_URL);
+
+  let imagePath = newCabin.image;
+  let imageName;
+
+  if (!hasImagePath && newCabin.image instanceof File) {
+    imageName = `${Math.random()}-${newCabin.image.name}`.replace("/", "");
+
+    const { error: storageError } = await supabase.storage.from("cabin-images").upload(imageName, newCabin.image);
+
+    if (storageError) throw new Error("Cabin image could not be uploaded");
+
+    imagePath = `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/public/cabin-images/${imageName}`;
+  }
+
+  const cabinData = { ...newCabin, image: imagePath };
+
+  let query = supabase.from("cabins");
+
+  // CREATE
+  if (!id) {
+    query = query.insert([cabinData]);
+  }
+
+  // EDIT
+  if (id) {
+    query = query.update(cabinData).eq("id", id);
+  }
+
+  const { data, error } = await query.select().single();
 
   if (error) {
     console.error(error);
-    throw new Error("Cabin could not be created");
+    throw new Error("Cabin could not be saved");
   }
 
-  return null;
+  return data;
 }
 
 export async function deleteCabin(id) {
