@@ -79,7 +79,7 @@ export default function CabinRow({ cabin }) {
           <button onClick={() => setShowForm((s) => !s)}>
             <HiPencil />
           </button>
-          <button disabled={isDeleting} onClick={() => deleteCabin(cabin.id)}>
+          <button disabled={isDeleting || isAdding} onClick={() => deleteCabin(cabin.id)}>
             <HiTrash />
           </button>
         </div>
