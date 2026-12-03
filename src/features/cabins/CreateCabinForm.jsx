@@ -37,6 +37,7 @@ function CreateCabinForm({ cabinToEdit = {}, onClick }) {
           onSuccess: (data) => {
             console.log(data);
             reset();
+            onClick?.();
           },
         },
       );
